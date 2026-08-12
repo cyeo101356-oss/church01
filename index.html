@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>동아리 활동 누가기록 시스템</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-color: #2d3748;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            padding: 25px 20px;
+        }
+
+        /* 헤더 스타일링 */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        /* 정보 입력 폼 */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .input-group input {
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--secondary-color);
+        }
+
+        /* 안내 문구 */
+        .notice {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 15px;
+            background: #eff6ff;
+            border-left: 4px solid var(--secondary-color);
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        /* 버튼 영역 */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .btn-add {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-add:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-pdf {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-pdf:hover {
+            background-color: #219150;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+        }
+
+        /* 테이블 영역 (반응형 모바일 스크롤 지원) */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 700px;
+            background: white;
+        }
+
+        th, td {
+            padding: 8px 6px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--primary-color);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        td input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-size: 0.85rem;
+            padding: 4px 2px;
+            outline: none;
+        }
+
+        td input:focus {
+            background-color: #f0f9ff;
+            border-radius: 4px;
+        }
+
+        .col-num { width: 45px; }
+        .col-date { width: 45px; }
+        .col-time { width: 90px; }
+        .col-place { width: 100px; }
+        .col-content { width: auto; text-align: left; }
+        .col-content input { text-align: left; padding-left: 5px; }
+        .col-count { width: 60px; }
+        .col-sign { width: 75px; }
+        .col-action { width: 50px; }
+
+        /* PDF 인쇄 및 출력 최적화 스타일 */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+            .btn-group, .col-action, .btn-danger, .notice {
+                display: none !important;
+            }
+            table {
+                min-width: 100%;
+            }
+            td input {
+                border: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="pdf-area">
+        <!-- 메인 멋있는 타이틀 -->
+        <div class="header">
+            <h1><i class="fa-solid fa-users-rectangle" style="color: var(--secondary-color); margin-right: 8px;"></i>동아리 활동 누가기록부</h1>
+            <p>2026년도 동아리 활동 내역 및 강사 확인서</p>
+        </div>
+
+        <!-- 동아리명 및 강사명 입력칸 -->
+        <div class="info-grid">
+            <div class="input-group">
+                <label for="club-name"><i class="fa-solid fa-users"></i> 동아리명</label>
+                <input type="text" id="club-name" placeholder="예: 수화 동아리" value="수화">
+            </div>
+            <div class="input-group">
+                <label for="instructor-name"><i class="fa-solid fa-user-tie"></i> 강사명</label>
+                <input type="text" id="instructor-name" placeholder="예: 홍길동">
+            </div>
+            <div class="input-group">
+                <label for="year-info"><i class="fa-solid fa-calendar"></i> 연도</label>
+                <input type="text" id="year-info" value="2026년도">
+            </div>
+        </div>
+
+        <div class="notice">
+            <i class="fa-solid fa-circle-info"></i> 활동이 있는 날마다 순서대로 기록하고, 모임 후 강사 확인을 받아주세요.
+        </div>
+
+        <!-- 기능 버튼들 (PDF 다운로드시 자동 숨김) -->
+        <div class="btn-group" data-html2canvas-ignore="true">
+            <button class="btn btn-add" onclick="addRow()">
+                <i class="fa-solid fa-plus"></i> 행 추가
+            </button>
+            <button class="btn btn-pdf" onclick="downloadPDF()">
+                <i class="fa-solid fa-file-pdf"></i> PDF 저장 (휴대폰 다운로드)
+            </button>
+        </div>
+
+        <!-- 누가기록 테이블 -->
+        <div class="table-container">
+            <table id="activity-table">
+                <thead>
+                    <tr>
+                        <th class="col-num">순</th>
+                        <th class="col-date">월</th>
+                        <th class="col-date">일</th>
+                        <th class="col-time">모임시각</th>
+                        <th class="col-place">장소</th>
+                        <th class="col-content">활동내용</th>
+                        <th class="col-count">참가자수</th>
+                        <th class="col-sign">강사확인</th>
+                        <th class="col-sign">담당확인</th>
+                        <th class="col-action" data-html2canvas-ignore="true">삭제</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <!-- 기본 샘플 행 1 -->
+                    <tr>
+                        <td class="row-index">1</td>
+                        <td><input type="number" value="8" min="1" max="12"></td>
+                        <td><input type="number" value="1" min="1" max="31"></td>
+                        <td><input type="text" value="19:00"></td>
+                        <td><input type="text" value="교회 소예배실"></td>
+                        <td class="col-content"><input type="text" value="수화의 유래, 숫자 표현"></td>
+                        <td><input type="number" value="5"></td>
+                        <td><input type="text" value="홍길동"></td>
+                        <td><input type="text" value=""></td>
+                        <td data-html2canvas-ignore="true">
+                            <button class="btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 행 순번 업데이트 함수
+        function updateRowNumbers() {
+            const rows = document.querySelectorAll('#table-body tr');
+            rows.forEach((row, index) => {
+                row.querySelector('.row-index').innerText = index + 1;
+            });
+        }
+
+        // 행 추가 함수
+        function addRow() {
+            const tbody = document.getElementById('table-body');
+            const newRow = document.createElement('tr');
+            
+            newRow.innerHTML = `
+                <td class="row-index"></td>
+                <td><input type="number" placeholder="월" min="1" max="12"></td>
+                <td><input type="number" placeholder="일" min="1" max="31"></td>
+                <td><input type="text" placeholder="19:00"></td>
+                <td><input type="text" placeholder="장소"></td>
+                <td class="col-content"><input type="text" placeholder="활동 내용을 입력하세요"></td>
+                <td><input type="number" placeholder="명"></td>
+                <td><input type="text" placeholder="확인"></td>
+                <td><input type="text" placeholder="확인"></td>
+                <td data-html2canvas-ignore="true">
+                    <button class="btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                </td>
+            `;
+            
+            tbody.appendChild(newRow);
+            updateRowNumbers();
+            saveData();
+        }
+
+        // 행 삭제 함수
+        function deleteRow(btn) {
+            const row = btn.closest('tr');
+            row.remove();
+            updateRowNumbers();
+            saveData();
+        }
+
+        // 로컬스토리지 자동 저장 기능 (휴대폰에서 입력 중 날아가지 않도록)
+        function saveData() {
+            const clubName = document.getElementById('club-name').value;
+            const instructorName = document.getElementById('instructor-name').value;
+            const yearInfo = document.getElementById('year-info').value;
+            
+            const rowsData = [];
+            document.querySelectorAll('#table-body tr').forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                rowsData.push({
+                    month: inputs[0].value,
+                    day: inputs[1].value,
+                    time: inputs[2].value,
+                    place: inputs[3].value,
+                    content: inputs[4].value,
+                    count: inputs[5].value,
+                    instructorSign: inputs[6].value,
+                    managerSign: inputs[7].value
+                });
+            });
+
+            const dataToSave = {
+                clubName,
+                instructorName,
+                yearInfo,
+                rowsData
+            };
+
+            localStorage.setItem('club_activity_log', JSON.stringify(dataToSave));
+        }
+
+        // 로컬스토리지 데이터 불러오기
+        function loadData() {
+            const saved = localStorage.getItem('club_activity_log');
+            if (!saved) return;
+
+            const data = JSON.parse(saved);
+            document.getElementById('club-name').value = data.clubName || '';
+            document.getElementById('instructor-name').value = data.instructorName || '';
+            document.getElementById('year-info').value = data.yearInfo || '2026년도';
+
+            if (data.rowsData && data.rowsData.length > 0) {
+                const tbody = document.getElementById('table-body');
+                tbody.innerHTML = ''; // 기본 샘플 제거
+
+                data.rowsData.forEach(item => {
+                    const newRow = document.createElement('tr');
+                    newRow.innerHTML = `
+                        <td class="row-index"></td>
+                        <td><input type="number" value="${item.month || ''}" min="1" max="12"></td>
+                        <td><input type="number" value="${item.day || ''}" min="1" max="31"></td>
+                        <td><input type="text" value="${item.time || ''}"></td>
+                        <td><input type="text" value="${item.place || ''}"></td>
+                        <td class="col-content"><input type="text" value="${item.content || ''}"></td>
+                        <td><input type="number" value="${item.count || ''}"></td>
+                        <td><input type="text" value="${item.instructorSign || ''}"></td>
+                        <td><input type="text" value="${item.managerSign || ''}"></td>
+                        <td data-html2canvas-ignore="true">
+                            <button class="btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(newRow);
+                });
+                updateRowNumbers();
+            }
+        }
+
+        // 입력 시 자동 저장 이벤트 리스너 추가
+        document.addEventListener('input', function(e) {
+            saveData();
+        });
+
+        // PDF 생성 및 저장 (모바일 휴대폰 다운로드에 최적화)
+        function downloadPDF() {
+            const clubName = document.getElementById('club-name').value || '동아리';
+            const fileName = `${clubName}_활동누가기록부.pdf`;
+
+            const element = document.getElementById('pdf-area');
+            
+            // html2pdf 옵션 설정
+            const opt = {
+                margin:       [10, 8, 10, 8],
+                filename:     fileName,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // PDF 생성 실행
+            html2pdf().set(opt).from(element).save();
+        }
+
+        // 페이지 로드시 자동 데이터 복원
+        window.onload = function() {
+            loadData();
+            updateRowNumbers();
+        };
+    </script>
+</body>
+</html>
